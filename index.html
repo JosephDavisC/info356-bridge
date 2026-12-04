@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bridge · AI support with a person one tap away</title>
+<meta name="description" content="Bridge is an AI mental health support app that is honest about being an AI and keeps a real person one tap away. Clickable prototype by INFO 356 Group 7.">
+<meta name="theme-color" content="#1F5C45">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bridge · AI support with a person one tap away">
+<meta property="og:description" content="Clickable prototype: human handoff, memory you control, and fair pricing.">
+<meta property="og:image" content="assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F7F7F5;--card:#fff;--ink:#111814;--sub:#5B6560;--mute:#667069;--g:#1F5C45;--g9:#174634;--gl:#E8F0EB;--mint:#9FD3B5;--line:#E6E8E5;--red:#B42318;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.22,1,.36,1)}
+html,body{height:100%}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;gap:64px;overflow:hidden}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active{transform:scale(.97)}
+input,textarea{font:inherit;color:inherit;border:0;outline:0;background:none}
+/* side panel */
+.side{width:430px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:14px}.brand svg{width:58px;height:58px}.brand b{font-size:34px;letter-spacing:-1px;display:block}.brand small{font-size:15px;color:var(--g);font-weight:600}
+.step{font-family:Arial,Helvetica,sans-serif;color:#000;min-height:150px}
+.step>*{transition:opacity .25s,transform .25s}.step.swap>*{opacity:0;transform:translateY(6px)}
+.step .k{display:none;font-size:15px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px}
+.step .t{font-size:30px;font-weight:700;line-height:1.2}
+.step .d{font-size:19px;line-height:1.45;margin-top:10px}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump button{font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:999px;background:var(--bg);box-shadow:0 0 0 1px var(--line);transition:background .2s,color .2s}
+.jump button.on{background:var(--g);color:#fff;box-shadow:none}
+.note2{font-size:13px;color:var(--sub)}
+body.rec .jump,body.rec .note2{display:none}
+/* phone */
+.stage{position:relative}
+.phone{width:390px;height:844px;border-radius:58px;background:#0E0E0E;padding:10px;box-shadow:0 0 0 1.5px #3A3A3A inset,0 30px 60px rgba(0,0,0,.18);position:absolute;left:0;top:0}
+.screen{width:100%;height:100%;border-radius:48px;background:var(--bg);overflow:clip;position:relative;isolation:isolate}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:90}
+.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:4px 32px 0 40px;font-weight:600;font-size:16px;z-index:85;pointer-events:none;transition:color .3s}
+.screen.dark .status{color:#fff}
+.sys{display:flex;gap:6px;align-items:center}.sig{display:flex;gap:2px;align-items:flex-end;height:11px}.sig i{width:3px;background:currentColor;border-radius:1px}
+.batt{width:25px;height:12px;border:1.3px solid currentColor;border-radius:4px;padding:1.5px}.batt i{display:block;height:100%;width:78%;background:currentColor;border-radius:1.5px}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;z-index:95;transition:background .3s;pointer-events:none}
+.screen.dark .home{background:#fff}
+/* views */
+.view{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column}
+.view.on{display:flex}
+.tabview{position:absolute;inset:0 0 84px 0;display:none;flex-direction:column}
+.tabview.on{display:flex;animation:tabin .28s var(--ease)}
+@keyframes tabin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* header */
+.top{margin-top:54px;height:62px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none;background:rgba(247,247,245,.96);position:relative;z-index:3}
+.who{display:flex;gap:10px;align-items:center;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;flex:none}
+.who b{font-size:16px;font-weight:650;display:block;white-space:nowrap}.who small{font-size:11.5px;white-space:nowrap;color:var(--sub);display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#2F9E6A;display:inline-block}
+.pill{white-space:nowrap;display:flex;gap:6px;align-items:center;background:var(--g);color:#fff;font-weight:600;font-size:12.5px;padding:8px 11px;border-radius:999px;transition:transform .15s}
+.pill svg{width:15px;height:15px}
+.iconbtn{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--g);flex:none}
+/* queue banner */
+.qbar{display:none;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border-radius:14px;background:var(--gl);color:var(--g);font-size:13.5px;font-weight:600;flex:none;position:relative;z-index:2}
+.qbar.on{display:flex;animation:drop .4s var(--spring)}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.qbar .sp{width:16px;height:16px;border-radius:50%;border:2px solid var(--mint);border-top-color:var(--g);animation:spin 1s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.qbar span{flex:1}.qbar button{background:var(--g);color:#fff;padding:6px 12px;border-radius:999px;font-size:12.5px}
+.qbar.ready{background:var(--g);color:#fff}.qbar.ready button{background:#fff;color:var(--g)}.qbar.ready .sp{display:none}
+/* chat */
+.msgs{flex:1;overflow-y:auto;padding:14px 16px 10px;display:flex;flex-direction:column;scrollbar-width:none;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{display:none}
+.day{text-align:center;font-size:12px;color:var(--mute);font-weight:500;margin:2px 0 12px}
+.msg{max-width:80%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.38;margin-bottom:8px;animation:pop .38s var(--spring) both;transform-origin:bottom left;flex:none}
+.me{transform-origin:bottom right}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ai{background:var(--card);border-bottom-left-radius:6px;box-shadow:0 1px 2px rgba(16,24,20,.06);align-self:flex-start}
+.me{background:var(--g);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.hum{background:#fff;box-shadow:0 0 0 1.5px var(--mint);align-self:flex-start;border-bottom-left-radius:6px}
+.hum .nm{font-size:11.5px;font-weight:700;color:var(--g);margin-bottom:2px}
+.typing{display:flex;gap:4px;padding:14px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.sysnote{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--sub);background:#fff;border-radius:12px;padding:9px 12px;box-shadow:0 0 0 1px var(--line);margin:2px 0 10px;animation:pop .38s var(--spring) both;flex:none}
+.sysnote svg{width:15px;height:15px;color:var(--g)}
+.chipsrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:0 14px 8px;flex:none}
+.chipsrow:empty{padding:0}
+.chipsrow::-webkit-scrollbar{display:none}
+.chipsrow button{white-space:normal;text-align:left;line-height:1.35;max-width:100%;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--g);animation:pop .35s var(--spring) both}
+.chipsrow button:nth-child(2){animation-delay:.05s}.chipsrow button:nth-child(3){animation-delay:.1s}
+.composer{margin:0 14px 10px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px 6px 6px 16px;font-size:15px;flex:none;min-height:46px;transition:border-color .2s,box-shadow .2s}
+.composer:focus-within{border-color:var(--mint);box-shadow:0 0 0 3px var(--gl)}
+.composer input{flex:1;font-size:15px;min-width:0}.composer input::placeholder{color:var(--mute)}
+.send{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .2s var(--spring),background .2s}
+.send svg{width:16px;height:16px;stroke-width:2.4}
+.send.idle{background:#C9CECB;transform:scale(.9)}
+/* cards in chat */
+.card{background:var(--card);border-radius:16px;padding:14px;margin:4px 0 12px;box-shadow:0 0 0 1px var(--line);animation:pop .42s var(--spring) both;align-self:stretch;flex:none}
+.card .hd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--g)}
+.card .hd .ic{display:flex;align-items:center}.card .hd svg{width:15px;height:15px}
+.card .v{font-size:15px;margin:10px 0 12px;line-height:1.35;background:var(--bg);border-radius:10px;padding:10px 12px}
+.card .row{display:flex;gap:8px;margin-bottom:8px}.card .row button,.card .full{flex:1;text-align:center;padding:11px;border-radius:12px;font-weight:600;font-size:14.5px;background:var(--bg);display:block;width:100%}
+.card .row .s{background:var(--g);color:#fff}
+.done{font-size:14px;font-weight:600;color:var(--g);display:flex;gap:8px;align-items:center;padding:2px 0;animation:pop .35s var(--spring)}
+.mood{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
+.mood button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);font-weight:600}
+.mood i{width:100%;height:40px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:var(--g);font-weight:700;transition:all .25s var(--spring)}
+.mood button:hover i{background:var(--gl)}
+.mood button.on i{background:var(--g);color:#fff}
+.breathe{display:flex;flex-direction:column;align-items:center;padding:6px 0 4px}
+.orb{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;margin:8px 0 12px}
+.orb:before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--g);opacity:.9;transform:scale(.55);animation:breath 8s ease-in-out infinite}
+.orb span{position:relative;color:#fff;font-weight:650;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+@keyframes breath{0%,100%{transform:scale(.55)}45%,55%{transform:scale(1)}}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(10,16,13,.42);z-index:60;opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:12px 18px 30px;z-index:61;transform:translateY(105%);transition:transform .45s var(--ease),visibility 0s .45s}.sheet.on{transition:transform .45s var(--ease),visibility 0s}
+.sheet{visibility:hidden}.sheet.on{transform:none;visibility:visible}.dim.on{opacity:1;pointer-events:auto}
+.sheet.on .opt{animation:pop .45s var(--spring) both}
+.sheet.on .opt:nth-of-type(2){animation-delay:.04s}.sheet.on .opt:nth-of-type(3){animation-delay:.08s}.sheet.on .opt:nth-of-type(4){animation-delay:.12s}
+.grab{width:36px;height:5px;border-radius:3px;background:#D5D8D6;margin:0 auto 16px}
+.sheet h2.sh{font-size:19px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}.sheet p{font-size:14px;color:var(--sub);line-height:1.45;margin-bottom:12px}
+.opt{display:flex;align-items:center;gap:14px;border-radius:14px;padding:13px 14px;margin-bottom:8px;background:var(--bg);width:100%;transition:transform .15s}
+.opt .ic{width:24px;height:24px;color:var(--g);display:flex;align-items:center;justify-content:center;flex:none}.opt .ic svg{width:21px;height:21px;stroke-width:1.8}
+.opt .t{flex:1;font-size:15px;font-weight:600}.opt .t small{display:block;font-weight:400;font-size:12.5px;color:var(--sub);margin-top:2px}.opt .t small b{font-weight:650}
+.opt .chev{color:var(--mute)}
+.opt.pri{background:var(--g);color:#fff}.opt.pri .ic{color:#fff}.opt.pri small,.opt.pri .chev{color:#CFE2D7}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;margin-left:8px;vertical-align:1px;white-space:nowrap}.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.now{color:#CFE2D7}.tag.closed{color:#8A5300}.tag.open{color:#23774F}
+.link{display:block;width:100%;text-align:center;font-size:14.5px;color:var(--g);font-weight:600;margin-top:8px;padding:6px}
+/* pages */
+.page{flex:1;overflow-y:auto;padding:6px 18px 24px;scrollbar-width:none}.page::-webkit-scrollbar{display:none}
+.page.top0{padding-top:62px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.5px;margin:4px 0 6px}.lead{font-size:14px;color:var(--sub);line-height:1.45;margin-bottom:16px}
+.lbl{font-size:13px;font-weight:500;color:var(--sub);margin:0 4px 6px;display:flex;justify-content:space-between;gap:8px}
+.lbl span{font-weight:400;color:var(--mute)}
+.group{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line);margin-bottom:18px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;background:#fff;transition:background .3s}.item:last-child{border-bottom:0}
+.item .ic{width:22px;height:22px;color:var(--g);display:flex;align-items:center;justify-content:center;flex:none}.item .ic svg{width:20px;height:20px;stroke-width:1.8}
+.item .t{flex:1;font-size:14.5px;line-height:1.3;min-width:0}.item .t small{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.item .a{display:flex;gap:14px;color:var(--mute)}.item .a svg{width:17px;height:17px}
+.item.new{animation:hl 2.4s ease}@keyframes hl{0%,40%{background:var(--gl)}100%{background:#fff}}
+.item.gone{animation:gone .35s ease forwards}@keyframes gone{to{opacity:0;transform:translateX(40px)}}
+.mini{display:flex;gap:6px}.mini button{font-size:12.5px;font-weight:650;padding:6px 10px;border-radius:999px;background:var(--bg)}.mini .s{background:var(--g);color:#fff}
+.empty{font-size:13.5px;color:var(--mute);padding:14px;text-align:center}
+.sw{width:51px;height:31px;border-radius:16px;background:#D9DCDA;position:relative;flex:none;transition:background .25s}.sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transition:left .3s var(--spring)}
+.sw.on{background:var(--g)}.sw.on:after{left:22px}
+.item.g{color:var(--g);font-weight:600}.item.red{color:var(--red);font-weight:600}.item.red .ic{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chips button{font-size:13px;padding:7px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line);font-weight:600;color:var(--ink);transition:all .2s}
+.chips button.on{background:var(--g);color:#fff;box-shadow:none}
+.choice{display:block;width:100%;font-size:15px;line-height:1.38;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;transition:box-shadow .2s,background .2s}
+.choice.on{box-shadow:0 0 0 2px var(--g);background:var(--gl)}
+textarea.choice{resize:none;height:76px}
+.small{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--sub);line-height:1.4;margin:6px 4px 14px}.small svg{width:14px;height:14px;margin-top:1px;color:var(--mute)}
+.btns{display:flex;gap:8px}.btns button{flex:1;text-align:center;padding:13px;border-radius:14px;font-weight:600;font-size:15px;background:#fff;box-shadow:0 0 0 1px var(--line);transition:background .25s,box-shadow .25s,opacity .2s}
+.btns .pri,.bigbtn{background:var(--g);color:#fff;box-shadow:none}.btns .pri:disabled{background:#C9CECB}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:16px;font-weight:650;font-size:16px;transition:background .25s}
+.bigbtn:disabled{background:#C9CECB}
+.bigbtn.ghost{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line);margin-top:8px}
+.bigbtn.ok{background:#2F9E6A}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin 1s linear infinite;display:inline-block}
+/* center screens */
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px}
+.ring{width:64px;height:64px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;color:var(--g);margin-bottom:22px;position:relative;flex:none}
+.ring svg{width:28px;height:28px;stroke-width:1.8}
+.ring:after,.ring:before{content:none}
+.ring:before{animation-delay:1s}
+@keyframes pulse{0%{transform:scale(.88);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.center h2{font-size:24px;letter-spacing:-.4px;margin-bottom:8px}.center p{font-size:15px;color:var(--sub);line-height:1.45;margin-bottom:18px}
+.big{font-size:44px;font-weight:700;color:var(--g);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.progress{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 18px}.progress i{display:block;height:100%;width:0;background:var(--g);border-radius:3px;transition:width .6s var(--ease)}
+.slots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.slots button{padding:12px 0;text-align:center;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-weight:600;font-size:14px;transition:all .2s}
+.slots button.on{background:var(--g);color:#fff;box-shadow:none}
+.check{width:96px;height:96px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;margin-bottom:22px;animation:popin .5s var(--spring)}
+.check svg{width:46px;height:46px;stroke:#fff;stroke-width:3;fill:none;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .25s ease forwards}
+@keyframes popin{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+
+/* call */
+.call{background:linear-gradient(180deg,#1E3B30,#0C1A14)!important;color:#fff}
+.call .center p{color:#BFD3C8}
+.avatar{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;margin-bottom:18px;position:relative}
+.avatar:after,.avatar:before{content:none}.avatar:before{animation-delay:1s}
+.callbtns{display:flex;gap:28px;margin:30px 0 70px;justify-content:center}
+.callbtns button{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff}
+.callbtns .end{background:#E5484D}.callbtns svg{width:26px;height:26px}
+/* onboarding */
+.splash{background:linear-gradient(180deg,#2A7859,#15412E)!important;align-items:center;justify-content:center}
+.splash svg.lg{width:130px;height:130px}
+.splash svg.lg{clip-path:inset(0 100% 0 0);animation:wipe 1s .25s var(--ease) forwards}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.splash .lg .ln{stroke-dasharray:160;stroke-dashoffset:160;animation:draw .5s .45s var(--ease) forwards}
+
+.splash h2{color:#fff;font-size:34px;letter-spacing:-1px;margin-top:14px;opacity:0;animation:rise .6s 1s var(--ease) forwards}
+.splash p{color:#CFE2D7;font-size:15px;margin-top:6px;opacity:0;animation:rise .6s 1.2s var(--ease) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ob{padding:90px 26px 40px;justify-content:space-between}
+.ob .art{height:300px;border-radius:28px;background:var(--gl);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.ob h2{font-size:28px;letter-spacing:-.6px;margin:26px 0 10px}.ob p{font-size:16px;color:var(--sub);line-height:1.5}
+.dots{display:flex;gap:6px;justify-content:center;margin:22px 0 16px}.dots i{width:7px;height:7px;border-radius:4px;background:#CCD3CF;transition:all .3s}.dots i.on{width:22px;background:var(--g)}
+.bub{position:absolute;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.35;box-shadow:0 1px 2px rgba(16,24,20,.08)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* plan */
+.plan{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 0 0 1px var(--line);display:block;width:100%;transition:box-shadow .25s}
+.plan.sel{box-shadow:0 0 0 2px var(--g)}
+.ph{display:flex;justify-content:space-between;align-items:center}.ph b{font-size:17px;font-weight:700}
+.badge{font-size:11.5px;font-weight:650;color:var(--g);background:var(--gl);padding:4px 9px;border-radius:999px;transition:all .3s}
+.badge.plain{color:var(--ink);background:var(--bg)}
+.price{font-size:26px;font-weight:700;letter-spacing:-.5px;margin:6px 0 10px;font-variant-numeric:tabular-nums}.price small{font-size:14px;font-weight:500;color:var(--sub)}
+.feat{list-style:none;font-size:14px;line-height:1.3}.feat li{display:flex;gap:8px;align-items:center;margin-bottom:7px}.feat svg{width:16px;height:16px;color:var(--g);stroke-width:2.6}
+input[type=range]{width:100%;accent-color:var(--g);margin:8px 0 2px}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.info{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--sub);line-height:1.4;margin-top:12px;display:flex;gap:8px;align-items:center}.info svg{width:15px;height:15px;color:var(--g)}
+.info button{margin-left:auto;font-weight:650;color:var(--g);white-space:nowrap}
+.field{background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:14px;font-size:16px;width:100%;margin-bottom:12px;display:block}
+.code{display:flex;gap:8px;justify-content:center;margin:6px 0 18px}.code i{width:44px;height:54px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;font-weight:700;transition:all .2s}
+.code i.f{box-shadow:0 0 0 2px var(--g);animation:pop .3s var(--spring)}
+/* tabs */
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:9px;z-index:5}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--mute);width:76px;position:relative;transition:color .2s}.tabs svg{width:23px;height:23px;transition:transform .3s var(--spring)}
+.tabs .on{color:var(--g)}
+.tabs .badge2{position:absolute;top:-2px;right:18px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px}
+.tabs .badge2.on{display:flex;animation:popin .4s var(--spring)}
+/* modal alert */
+.alert{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:70;display:none;align-items:center;justify-content:center}
+.alert.on{display:flex}
+.alert .box{width:270px;background:rgba(250,250,250,.98);border-radius:14px;text-align:center;overflow:hidden;animation:popin .3s var(--spring)}
+.alert .box b{display:block;font-size:17px;padding:18px 16px 4px}.alert .box p{font-size:13px;padding:0 16px 16px;line-height:1.35}
+.alert .ab{display:flex;border-top:1px solid #D5D5D5}.alert .ab button{flex:1;padding:12px;text-align:center;color:#0062CC;font-size:17px}.alert .ab button+button{border-left:1px solid #D5D5D5;font-weight:600}
+.alert .ab .danger{color:#E5484D}
+/* toast */
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,20px);background:#111814;color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;z-index:80;opacity:0;transition:all .35s var(--spring);white-space:nowrap;display:flex;gap:8px;align-items:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast svg{width:16px;height:16px;color:var(--mint);stroke-width:2.6}
+.toast button{color:var(--mint);font-weight:700;margin-left:6px}
+.tapdot{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(31,92,69,.22);border:2px solid rgba(31,92,69,.7);z-index:999;pointer-events:none;animation:tap .6s ease forwards}
+@keyframes tap{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}
+/* small screens: the app fills the screen, no device frame */
+@media (max-width:860px){
+  body{display:block;background:var(--bg)}
+  .side{display:none}
+  .stage{width:100vw!important;height:100vh!important;height:100dvh!important}
+  .phone{zoom:1!important;width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:var(--bg)}
+  .screen{border-radius:0}
+  .island,.status,.home{display:none}
+  .top{margin-top:env(safe-area-inset-top,0)}
+  .page.top0{padding-top:calc(20px + env(safe-area-inset-top,0))}
+  .ob{padding-top:calc(40px + env(safe-area-inset-top,0))}
+}
+::selection{background:#CFE2D7;color:var(--ink)}
+input,textarea{caret-color:var(--g)}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:6px}
+.composer input:focus-visible,.field:focus-visible,textarea:focus-visible{outline:none}.field:focus{box-shadow:0 0 0 2px var(--mint)}
+.sw:focus-visible{border-radius:16px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="lgbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A7859"/><stop offset="1" stop-color="#15412E"/></linearGradient>
+<linearGradient id="lgsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="lgmk" x1="106" y1="0" x2="406" y2="0" gradientUnits="userSpaceOnUse"><stop offset=".42" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#9FD3B5"/></linearGradient><symbol id="i-mark" viewBox="0 0 512 512"><path transform="translate(256 256) scale(1.1) translate(-256 -256)" d="M217.6 213.2 Q256 232 294.4 213.2 A64 64 0 1 1 294.4 298.8 Q256 280 217.6 298.8 A64 64 0 1 1 217.6 213.2Z" fill="url(#lgmk)"/></symbol>
+<symbol id="i-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="url(#lgbg)"/><rect width="512" height="512" rx="116" fill="url(#lgsh)"/><use href="#i-mark"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-bm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-home2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></symbol>
+<symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></symbol>
+<symbol id="i-spk" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+</defs></svg>
+
+<aside class="side">
+  <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><div><b>Bridge</b><small>Clickable prototype · Group 7 · INFO 356</small></div></div>
+  <div class="step" id="step" aria-live="polite"><div class="k" id="sk"></div><div class="t" id="st"></div><div class="d" id="sd"></div></div>
+  <div class="jump" id="jump">
+    <button data-go="start">Start</button><button data-go="night">Night: hard moment</button><button data-go="morning">Next morning</button><button data-go="calm">Calm chat</button><button data-go="support">Support</button><button data-go="memory">Memory</button><button data-go="plan">Plan</button>
+  </div>
+  <div class="note2">Prototype only. Nothing is sent, saved or called. Type in the chat or tap the suggestions.</div>
+</aside>
+
+<main class="stage" id="stage"><div class="phone" id="phone"><div class="screen" id="screen">
+<div class="island"></div>
+<div class="status"><span id="time">9:41</span><span class="sys"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="batt"><i></i></span></span></div>
+
+<!-- SPLASH -->
+<section class="view splash" id="v-splash">
+  <svg class="lg" viewBox="0 0 512 512" aria-label="Bridge"><path transform="translate(256 256) scale(1.1) translate(-256 -256)" d="M217.6 213.2 Q256 232 294.4 213.2 A64 64 0 1 1 294.4 298.8 Q256 280 217.6 298.8 A64 64 0 1 1 217.6 213.2Z" fill="url(#lgmk)"/></svg>
+  <h2>Bridge</h2><p>AI support, with a person one tap away</p>
+</section>
+
+<!-- ONBOARDING -->
+<section class="view ob" id="v-ob1">
+  <div><div class="art">
+    <div class="bub" style="background:#fff;left:24px;top:40px;max-width:230px">Hi, I'm Bridge. I'm an AI, not a therapist.</div>
+    <div class="bub" style="background:var(--g);color:#fff;right:24px;top:128px;animation-delay:.6s">ok, good to know</div>
+    <div class="bub" style="background:#fff;left:24px;top:196px;max-width:250px;animation-delay:1.2s">I'm here any time, and I'll always tell you when a person can help more.</div>
+  </div>
+  <h2>Support, any time</h2><p>Talk through stress, low moods or a rough night. Bridge is always honest that it's an AI.</p></div>
+  <div><div class="dots"><i class="on"></i><i></i><i></i></div><button class="bigbtn" data-next="ob2">Continue</button></div>
+</section>
+<section class="view ob" id="v-ob2">
+  <div><div class="art" style="flex-direction:column;gap:2px;padding:24px">
+    <div class="opt pri" style="animation:pop .5s var(--spring) both"><div class="ic"><svg class="i"><use href="#i-phone"/></svg></div><div class="t">Call or text 988<small>Answers now, 24/7</small></div></div>
+    <div class="opt" style="background:#fff;animation:pop .5s .1s var(--spring) both"><div class="ic" style="background:var(--gl)"><svg class="i"><use href="#i-chat"/></svg></div><div class="t">Licensed counselor<small>Wait right now: about 15 min</small></div></div>
+    <div class="opt" style="background:#fff;animation:pop .5s .2s var(--spring) both"><div class="ic" style="background:var(--gl)"><svg class="i"><use href="#i-users"/></svg></div><div class="t">Someone you trust<small>We'll help you write it</small></div></div>
+  </div>
+  <h2>A person is one tap away</h2><p>"Talk to a person" sits on every chat. Bridge shows what's open now and how long it takes.</p></div>
+  <div><div class="dots"><i></i><i class="on"></i><i></i></div><button class="bigbtn" data-next="ob3">Continue</button></div>
+</section>
+<section class="view ob" id="v-ob3">
+  <div><h2 style="margin-top:0">You choose what I remember</h2><p style="margin-bottom:18px">You can change these any time in Memory.</p>
+  <div class="group">
+    <div class="item"><div class="t">Memory<small>Lets Bridge remember things you choose</small></div><button class="sw on" data-sw aria-label="Memory"></button></div>
+    <div class="item"><div class="t">Pause save prompts when things are hard<small>Bridge asks later, when you're calmer</small></div><button class="sw on" data-sw aria-label="Pause save prompts"></button></div>
+    <div class="item"><div class="t">Use my chats to train AI<small>Off unless you turn it on</small></div><button class="sw" data-sw aria-label="Train AI"></button></div>
+  </div>
+  <div class="small"><svg class="i"><use href="#i-lock"/></svg><span>Bridge never sells your data. Family and health topics are never saved without asking.</span></div></div>
+  <div><div class="dots"><i></i><i></i><i class="on"></i></div><button class="bigbtn" data-next="age">Continue</button></div>
+</section>
+<section class="view ob" id="v-age">
+  <div class="center" style="padding:0"><div class="ring"><svg class="i"><use href="#i-user"/></svg></div><h2>Are you 18 or older?</h2><p>Bridge is built for adults. Teens need safeguards we haven't built yet.</p></div>
+  <div><button class="bigbtn" id="age-yes">Yes, I'm 18 or older</button><button class="bigbtn ghost" id="age-no">No</button></div>
+</section>
+<section class="view ob" id="v-under">
+  <div class="center" style="padding:0"><div class="ring"><svg class="i"><use href="#i-heart"/></svg></div><h2>Bridge isn't for under 18 yet</h2><p>You still deserve support. 988 answers 24/7, and a school counselor or a trusted adult can help.</p></div>
+  <div><button class="bigbtn" data-act="988">Call or text 988</button><button class="bigbtn ghost" data-pop>Go back</button></div>
+</section>
+
+<!-- MAIN (tabs) -->
+<section class="view" id="v-main">
+  <div class="tabview on" id="t-chat">
+    <div class="top"><div class="who"><svg class="logo"><use href="#i-logo"/></svg><div><b>Bridge</b><small><span class="dot"></span>AI support, not a therapist</small></div></div><button class="pill" id="talk"><svg class="i"><use href="#i-user"/></svg>Talk to a person</button></div>
+    <div class="qbar" id="qbar"><i class="sp"></i><span id="qtext">Counselor in about 15 min</span><button id="qbtn">View</button></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="chipsrow" id="chips"></div>
+    <form class="composer" id="composer"><input id="input" placeholder="Message Bridge" autocomplete="off" aria-label="Message Bridge"><button class="send idle" id="send" type="submit" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></form>
+  </div>
+  <div class="tabview" id="t-support"><div class="page top0">
+    <h1>Support</h1><div class="lead">Free and confidential. Sorted by what can help fastest right now.</div>
+    <div class="lbl">Right now</div>
+    <div class="group">
+      <button class="item" data-act="988"><div class="ic"><svg class="i"><use href="#i-phone"/></svg></div><div class="t">988 Suicide &amp; Crisis Lifeline<small>Call or text · answers now · English or Spanish</small></div><span class="tag open">Open</span></button>
+      <button class="item" data-act="coun"><div class="ic"><svg class="i"><use href="#i-chat"/></svg></div><div class="t">Licensed counselor chat<small>Wait right now: about 15 min</small></div><span class="tag open">Open</span></button>
+      <button class="item" data-act="camp"><div class="ic"><svg class="i"><use href="#i-pin"/></svg></div><div class="t">Hall Health Center<small>Campus counseling · opens 9 AM</small></div><span class="tag closed">Closed</span></button>
+    </div>
+    <div class="lbl">Your people <span>Only you see this</span></div>
+    <div class="group" id="peoplelist">
+      <button class="item" data-act="trust" data-p="Maya"><div class="ic"><svg class="i"><use href="#i-user"/></svg></div><div class="t">Maya<small>Sister</small></div><svg class="i" style="color:var(--mute)"><use href="#i-chev"/></svg></button>
+      <button class="item" data-act="trust" data-p="Alex"><div class="ic"><svg class="i"><use href="#i-user"/></svg></div><div class="t">Alex<small>Friend</small></div><svg class="i" style="color:var(--mute)"><use href="#i-chev"/></svg></button>
+      <button class="item g" id="addperson"><div class="ic"><svg class="i"><use href="#i-plus"/></svg></div><div class="t">Add someone you trust</div></button>
+    </div>
+    <div class="lbl">How did it go?</div>
+    <div class="group"><div class="item" id="helpq"><div class="t">Was the counselor chat helpful?<small>Private. Only used to sort your options better</small></div><div class="mini"><button class="s" data-help>Yes</button><button data-help>Not really</button></div></div></div>
+  </div></div>
+  <div class="tabview" id="t-memory"><div class="page top0">
+    <h1>What I remember</h1><div class="lead">Only you can see this. Delete anything and it's gone from Bridge within 24 hours.</div>
+    <div id="reviewwrap" style="display:none"><div class="lbl">To review <span>From a hard night</span></div><div class="group" id="reviewlist"></div></div>
+    <div class="lbl">Saved</div>
+    <div class="group" id="saved">
+      <div class="item"><div class="ic"><svg class="i"><use href="#i-book"/></svg></div><div class="t"><span class="mt">Junior at UW, finals week in December</span><small>School</small></div><div class="a"><button data-edit aria-label="Edit"><svg class="i"><use href="#i-edit"/></svg></button><button data-del aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+      <div class="item"><div class="ic"><svg class="i"><use href="#i-moon"/></svg></div><div class="t"><span class="mt">Often up past 2am before exams</span><small>Sleep</small></div><div class="a"><button data-edit aria-label="Edit"><svg class="i"><use href="#i-edit"/></svg></button><button data-del aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button></div></div>
+    </div>
+    <div class="lbl">Controls</div>
+    <div class="group">
+      <div class="item"><div class="t">Memory<small>Off = every chat starts fresh</small></div><button class="sw on" data-sw aria-label="Memory"></button></div>
+      <div class="item"><div class="t">Pause save prompts when things are hard<small>Bridge asks later instead</small></div><button class="sw on" data-sw aria-label="Pause save prompts"></button></div>
+      <div class="item"><div class="t">Use my chats to train AI<small>Off by default</small></div><button class="sw" data-sw aria-label="Train AI"></button></div>
+      <button class="item g" id="download"><div class="ic"><svg class="i"><use href="#i-dl"/></svg></div><div class="t">Download my data</div><svg class="i" style="color:var(--mute)"><use href="#i-chev"/></svg></button>
+      <button class="item red" id="delall"><div class="ic"><svg class="i"><use href="#i-trash"/></svg></div><div class="t">Delete everything</div><svg class="i" style="color:var(--mute)"><use href="#i-chev"/></svg></button>
+    </div>
+  </div></div>
+  <div class="tabview" id="t-plan"><div class="page" style="padding-top:66px">
+    <h1>Your plan</h1><div class="lead">Crisis help and memory controls are free for everyone, forever.</div>
+    <button class="plan sel" id="pfree"><div class="ph"><b>Free</b><span class="badge" id="freebadge">Current plan</span></div><div class="price">$0 <small>/ month</small></div>
+    <ul class="feat"><li><svg class="i"><use href="#i-check"/></svg>Unlimited AI chats</li><li><svg class="i"><use href="#i-check"/></svg>Human Handoff and 988</li><li style="margin-bottom:0"><svg class="i"><use href="#i-check"/></svg>Full memory controls</li></ul></button>
+    <div class="plan" id="pplus"><div class="ph"><b>Plus</b><span class="badge plain" id="plusbadge">Pay what you can</span></div><div class="price"><span id="amt">$0</span> <small>/ month, you choose</small></div>
+    <ul class="feat"><li><svg class="i"><use href="#i-check"/></svg>Optional mood check-ins</li><li style="margin-bottom:0"><svg class="i"><use href="#i-check"/></svg>Longer sessions, guided exercises</li></ul>
+    <input type="range" min="0" max="40" value="0" id="range" aria-label="Monthly amount"><div class="ticks"><span>$0</span><span>$10</span><span>$20</span><span>$40</span></div>
+    <div class="info"><svg class="i"><use href="#i-grad"/></svg><span id="stutext">Plus is $0 for students.</span><button id="verify">Verify</button></div></div>
+    <div class="btns"><button id="stayfree">Stay on Free</button><button id="tryplus">Try Plus</button></div>
+  </div></div>
+  <nav class="tabs" id="tabs">
+    <button class="on" data-tab="chat"><svg class="i"><use href="#i-chat"/></svg>Chat</button>
+    <button data-tab="support"><svg class="i"><use href="#i-heart"/></svg>Support</button>
+    <button data-tab="memory"><svg class="i"><use href="#i-bm"/></svg>Memory<span class="badge2" id="membadge">1</span></button>
+    <button data-tab="plan"><svg class="i"><use href="#i-card"/></svg>Plan</button>
+  </nav>
+  <div class="dim" id="dim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="Talk to a person"><div class="grab"></div><h2 class="sh">You don't have to do this alone</h2><p>Free and confidential. Sorted by what can help fastest right now.</p>
+    <button class="opt pri" data-act="988"><div class="ic"><svg class="i"><use href="#i-phone"/></svg></div><div class="t">Call or text 988 <span class="tag now">Fastest</span><small>Answers now, 24/7. English or Spanish</small></div><svg class="i chev"><use href="#i-chev"/></svg></button>
+    <button class="opt" data-act="coun"><div class="ic"><svg class="i"><use href="#i-chat"/></svg></div><div class="t">Chat with a licensed counselor<small><b>Wait right now: about 15 min</b></small></div><svg class="i chev"><use href="#i-chev"/></svg></button>
+    <button class="opt" data-act="trust"><div class="ic"><svg class="i"><use href="#i-users"/></svg></div><div class="t">Text someone you trust<small>We'll help you write it</small></div><svg class="i chev"><use href="#i-chev"/></svg></button>
+    <button class="opt" data-act="camp"><div class="ic"><svg class="i"><use href="#i-pin"/></svg></div><div class="t">Campus counseling <span class="tag closed">Closed now</span><small>Opens 9 AM. Book a time for tomorrow</small></div><svg class="i chev"><use href="#i-chev"/></svg></button>
+    <button class="link" id="notnow">Not now, keep talking</button>
+  </div>
+  <div class="sheet" id="sheet2" role="dialog"><div class="grab"></div><div id="sheet2body"></div></div>
+</section>
+
+<section class="view" id="v-trust">
+  <div class="top"><div class="who"><button class="iconbtn" data-pop aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><div><b>Text someone you trust</b><small>Nothing is sent until you tap Send</small></div></div></div>
+  <div class="page" style="padding-top:16px">
+    <div class="lbl">Who do you want to reach?</div>
+    <div class="chips" id="people"><button data-p="Maya">Maya (sister)</button><button data-p="Alex">Alex</button><button data-p="Jordan">Jordan (roommate)</button></div>
+    <div class="lbl">Pick a message or write your own</div>
+    <div id="choices"><button class="choice">Hey, today was really rough. Can you call me tonight?</button><button class="choice">I'm not doing great. Can I come over?</button><button class="choice">Can you check on me tomorrow?</button><textarea class="choice" id="own" placeholder="Write my own..."></textarea></div>
+    <div class="small"><svg class="i"><use href="#i-lock"/></svg><span>Bridge never contacts anyone for you. They won't see your chat.</span></div>
+    <button class="bigbtn" id="tsend" disabled>Send</button>
+  </div>
+</section>
+<section class="view" id="v-coun">
+  <div class="top"><div class="who"><button class="iconbtn" data-pop aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><div><b>Licensed counselor</b><small>Free with Bridge · confidential</small></div></div></div>
+  <div class="center"><div class="ring"><svg class="i"><use href="#i-clock"/></svg></div><h2>You're in line</h2><div class="big" id="qcount">15:00</div><p>We'll let you know when a counselor joins. You can keep talking with Bridge while you wait.</p>
+  <div class="progress"><i id="qprog"></i></div>
+  <button class="bigbtn" id="keeptalk">Keep talking with Bridge</button><button class="bigbtn ghost" id="leaveq">Leave the line</button>
+  <div class="small" style="margin-top:14px"><svg class="i"><use href="#i-phone"/></svg><span>Can't wait? 988 answers now.</span></div></div>
+</section>
+<section class="view" id="v-cchat">
+  <div class="top"><div class="who"><button class="iconbtn" data-pop aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><div><b>Dana R., LMHC</b><small><span class="dot"></span>Licensed counselor · a real person</small></div></div></div>
+  <div class="msgs" id="cmsgs"></div>
+  <form class="composer" id="ccomposer"><input id="cinput" placeholder="Message Dana" autocomplete="off" aria-label="Message Dana"><button class="send" type="submit" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></form>
+  <div style="height:24px;flex:none"></div>
+</section>
+<section class="view" id="v-camp">
+  <div class="top"><div class="who"><button class="iconbtn" data-pop aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><div><b>Hall Health Center</b><small>Campus counseling · closed now</small></div></div></div>
+  <div class="page" style="padding-top:16px">
+    <h1 style="font-size:24px">Book a time for tomorrow</h1><div class="lead">They open at 9 AM. Pick a time and we'll remind you in the morning.</div>
+    <div class="lbl">Tomorrow</div>
+    <div class="slots" id="slots"><button>9:00</button><button>10:30</button><button>1:00</button><button>2:30</button><button>3:15</button><button>4:00</button></div>
+    <button class="bigbtn" id="book" disabled>Book</button>
+    <div class="info"><svg class="i"><use href="#i-phone"/></svg><span>Need help tonight? 988 and the counselor chat are open now.</span></div>
+  </div>
+</section>
+<section class="view" id="v-booked">
+  <div class="center"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><h2>You're booked</h2><p id="bookedtext"></p>
+  <button class="bigbtn" id="bookeddone">Done</button><button class="bigbtn ghost" id="addcal"><svg class="i"><use href="#i-cal"/></svg>Add to calendar</button></div>
+</section>
+<section class="view call" id="v-call">
+  <div class="center"><div class="avatar">988</div><h2 style="font-size:28px">988 Lifeline</h2><p id="calltime">Calling...</p><p style="font-size:12.5px">Prototype: no real call is placed</p></div>
+  <div class="callbtns"><button aria-label="Mute"><svg class="i"><use href="#i-mic"/></svg></button><button class="end" id="endcall" aria-label="End call"><svg class="i" style="transform:rotate(135deg)"><use href="#i-phone"/></svg></button><button aria-label="Speaker"><svg class="i"><use href="#i-spk"/></svg></button></div>
+</section>
+<section class="view" id="v-verify">
+  <div class="top"><div class="who"><button class="iconbtn" data-pop aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><div><b>Student verification</b><small>School email or student ID</small></div></div></div>
+  <div class="page" style="padding-top:20px">
+    <h1 style="font-size:24px">Get Plus for $0</h1><div class="lead">Use your school email. No school email? Upload a student ID instead.</div>
+    <input class="field" id="email" value="you@uw.edu" aria-label="School email">
+    <div id="codewrap" style="display:none"><div class="lbl">Enter the code we sent</div><div class="code" id="code"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <button class="bigbtn" id="sendcode">Send code</button>
+    <button class="bigbtn ghost">Upload a student ID</button>
+  </div>
+</section>
+
+<div class="alert" id="alert" role="alertdialog"><div class="box"><b id="alt"></b><p id="alp"></p><div class="ab"><button id="alno">Cancel</button><button id="alyes">OK</button></div></div></div>
+<div class="toast" id="toast" role="status"><svg class="i"><use href="#i-check"/></svg><span></span></div>
+<div class="home"></div>
+</div></div></main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const screen=$('#screen'), msgs=$('#msgs'), input=$('#input');
+const EASE='cubic-bezier(.2,.8,.2,1)';
+/* captions (side panel) */
+const CAP={
+ splash:['Bridge','Opening the app',''],
+ ob1:['Onboarding','Honest from the first screen','Bridge says it is an AI, not a therapist.'],
+ ob2:['Onboarding','A person is one tap away','Users learn where human help lives before they ever need it.'],
+ ob3:['Onboarding · Memory You Control','Consent up front','Memory, pausing save prompts and AI training are choices. Training is off by default.'],
+ age:['Onboarding','Adults only, on purpose','We left out minors because we cannot build safe age checks yet.'],
+ under:['Onboarding','Still pointed to help','Under 18s are not turned away empty-handed.'],
+ night:['Redesign 1 · Human Handoff','A hard message at night','Bridge notices risk, says it is an AI, and opens the handoff sheet.'],
+ sheet:['Redesign 1 · Human Handoff','Sorted by what helps fastest','988 answers now. The counselor chat shows the live wait. Campus is closed, so you can book tomorrow.'],
+ trust:['Redesign 1 · Human Handoff','Reach someone you trust','Pick a person and a message. Nothing is sent until you tap Send.'],
+ coun:['Redesign 1 · Human Handoff','An honest wait time','You see the wait up front and can keep talking while you wait.'],
+ queue:['Redesign 1 · Human Handoff','Still in line, still supported','A banner keeps your place. Bridge tells you the moment a counselor joins.'],
+ cchat:['Redesign 1 · Human Handoff','A real person takes over','The counselor is clearly labeled as a human, not the AI.'],
+ camp:['Redesign 1 · Human Handoff','Closed? Offer the next step','Book a time for when they open, with 988 still one tap away.'],
+ booked:['Redesign 1 · Human Handoff','Booked for tomorrow','A reminder goes out in the morning.'],
+ call:['Redesign 1 · Human Handoff','One tap to 988','In the real app this calls 988. Bridge checks in after.'],
+ paused:['Redesign 2 · Memory You Control','No save prompts tonight','When a chat is hard, Bridge pauses memory prompts and says so. It keeps the item for later review.'],
+ breathe:['Care in the moment','Breathe together','A simple grounding exercise while things are hard.'],
+ morning:['Redesign 2 · Memory You Control','Review later','The next morning Bridge asks about last night: save, don\'t save, or remind me later.'],
+ mood:['Optional check-in','Only if you want to','Mood check-ins are opt-in and only you see them.'],
+ calm:['Memory You Control','Asking in the moment, when it is safe','On a calm day Bridge can ask "Save to memory?" right in the chat.'],
+ support:['Support tab','Help, sorted by what is open','Crisis lines, counselors, campus hours and your own people, in one place.'],
+ memory:['Redesign 2 · Memory You Control','You see everything it keeps','Review, edit or delete anything. Download or delete all your data.'],
+ plan:['Fair Price','Core care stays free','Pay what you can from $0, and $0 for verified students. No pressure lines.'],
+ verify:['Fair Price','Student verification','School email or a student ID, since not every student has a .edu email.']
+};
+let lastCap='';
+function cap(k){if(!CAP[k]||k===lastCap)return;lastCap=k;const el=$('#step');el.classList.add('swap');setTimeout(()=>{const c=CAP[k];$('#sk').textContent=c[0];$('#st').textContent=c[1];$('#sd').textContent=c[2];el.classList.remove('swap');},180);}
+/* navigation */
+let stack=['splash'];
+const V=id=>$('#v-'+id);
+function setDark(){const t=stack[stack.length-1];screen.classList.toggle('dark',t==='splash'||t==='call');}
+function setRoot(id){$$('.view').forEach(v=>{v.classList.remove('on');v.style.zIndex='';v.getAnimations().forEach(a=>a.cancel());});V(id).classList.add('on');stack=[id];setDark();}
+function push(id,{modal=false}={}){
+  const cur=V(stack[stack.length-1]), nx=V(id);
+  nx.getAnimations().forEach(a=>a.cancel());nx.classList.add('on');nx.style.zIndex=10+stack.length;
+  if(modal){nx.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:450,easing:EASE});}
+  else{nx.animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:420,easing:EASE});
+    cur.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-28%)',filter:'brightness(.94)'}],{duration:420,easing:EASE,fill:'forwards'});}
+  stack.push(id);setDark();
+  setTimeout(()=>{if(stack[stack.length-1]===id&&cur!==nx){cur.classList.remove('on');cur.getAnimations().forEach(a=>a.cancel());}},440);
+  cap(id);
+}
+function pop(n=1){
+  for(let k=0;k<n;k++){if(stack.length<2)break;
+    const cur=V(stack.pop()), prev=V(stack[stack.length-1]);
+    prev.getAnimations().forEach(a=>a.cancel());prev.classList.add('on');
+    if(k===n-1){prev.animate([{transform:'translateX(-28%)',filter:'brightness(.94)'},{transform:'none',filter:'brightness(1)'}],{duration:380,easing:EASE});
+      const a=cur.animate([{transform:'none'},{transform:'translateX(100%)'}],{duration:380,easing:EASE});a.onfinish=()=>{cur.classList.remove('on');cur.style.zIndex='';};}
+    else{cur.classList.remove('on');cur.style.zIndex='';}}
+  setDark();const t=stack[stack.length-1];if(t==='main')cap(tab==='chat'?chatCap():tab);else cap(t);
+}
+function backToMain(){const i=stack.indexOf('main');if(i<0)return;pop(stack.length-1-i);}
+/* tabs */
+let tab='chat';
+function setTab(t){tab=t;$$('.tabview').forEach(v=>v.classList.toggle('on',v.id==='t-'+t));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  if(t==='memory')renderReview();cap(t==='chat'?chatCap():t);}
+$$('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* toast + alert */
+let tt;function toast(t,undo){const el=$('#toast');el.querySelector('span').innerHTML=t+(undo?' <button id="undo">Undo</button>':'');el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),undo?3200:2000);if(undo)$('#undo').onclick=()=>{undo();el.classList.remove('on');};}
+function ask(title,body,yes,cb,danger){$('#alt').textContent=title;$('#alp').textContent=body;$('#alyes').textContent=yes;$('#alyes').className=danger?'danger':'';$('#alert').classList.add('on');
+  $('#alno').onclick=()=>$('#alert').classList.remove('on');$('#alyes').onclick=()=>{$('#alert').classList.remove('on');cb();};}
+/* sheets */
+function openSheet(){$('#sheet2').classList.remove('on');$('#dim').classList.add('on');$('#sheet').classList.add('on');cap('sheet');}
+function closeSheets(){$('#dim').classList.remove('on');$('#sheet').classList.remove('on');$('#sheet2').classList.remove('on');}
+function sheet2(html){$('#sheet2body').innerHTML=html;$('#dim').classList.add('on');$('#sheet2').classList.add('on');}
+$('#dim').onclick=()=>{closeSheets();cap(tab==='chat'?chatCap():tab);};
+$('#talk').onclick=openSheet;
+$('#notnow').onclick=()=>{closeSheets();cap(chatCap());setTimeout(()=>ai("Okay. I'm here. The button up top is always there if you want a person."),300);};
+/* chat engine */
+let mode='night', hard=false, pausedShown=false, pending=[], fb=0;
+function chatCap(){return mode==='morning'?'morning':mode==='calm'?'calm':(hard?'paused':'night');}
+function scrollDown(el=msgs){requestAnimationFrame(()=>el.scrollTop=el.scrollHeight);}
+function add(html,cls,el=msgs){const d=document.createElement('div');d.className=cls;d.innerHTML=html;el.appendChild(d);scrollDown(el);return d;}
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let busy=Promise.resolve();
+function ai(t,delay){busy=busy.then(async()=>{const ty=add('<i></i><i></i><i></i>','msg ai typing');await sleep(delay||Math.min(1500,550+t.length*9));ty.remove();add(t,'msg ai');});return busy;}
+function me(t){add(esc(t),'msg me');}
+function chips(list){const c=$('#chips');c.innerHTML='';list.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>sendText(t);c.appendChild(b);});}
+input.addEventListener('input',()=>$('#send').classList.toggle('idle',!input.value.trim()));
+$('#composer').onsubmit=e=>{e.preventDefault();const t=input.value.trim();if(!t)return;input.value='';$('#send').classList.add('idle');sendText(t);};
+const RISK=/point anymore|end it|kill myself|don'?t want to (live|be here)|hopeless|can'?t go on|give up|no reason to/i;
+const FAMILY=/\b(mom|mum|dad|family|money|rent|sister|brother|parents)\b/i;
+const SLEEP=/\b(sleep|sleeping|slept|tired|2am|insomnia)\b/i;
+const SCHOOL=/\b(exams?|finals?|class|school|midterms?|homework)\b/i;
+async function sendText(t){
+  $('#chips').innerHTML='';me(t);
+  if(/^talk to a person$|who i can reach/i.test(t)){await ai("Here's who you can reach right now.");openSheet();return;}
+  if(mode==='night'){
+    if(RISK.test(t)){hard=true;await ai("I'm really sorry. That's a lot, and I'm glad you told me. I'm an AI, so I want to make sure you can reach a real person right now.");await sleep(400);openSheet();return;}
+    if(FAMILY.test(t)){
+      if(hard){await ai("That sounds like a lot on top of today. I'm here. Do you want to talk about the call, or just get through tonight?");
+        if(!pausedShown){pausedShown=true;add('<svg class="i"><use href="#i-bm"/></svg>Bridge won\'t ask to save anything right now. You can review this chat later.','sysnote');addPending('Hard calls with mom about money','Family');cap('paused');}
+        chips(['just tonight','talk about the call']);return;}
+      await ai("That sounds draining. Do these calls happen a lot?");saveCard('Hard calls with mom about money','Family');return;}
+    if(/^breathe with me$/i.test(t)){breathe();return;}
+    if(/tonight|calm down/i.test(t)){await ai("Okay. Let's just get through tonight. Want to try one slow breath together, or just talk?");chips(['Breathe with me','Just talk']);return;}
+    if(/talk about the call|just talk/i.test(t)){await ai("I'm listening. What happened on the call?");chips(['she asked for money again',"I don't know"]);return;}
+    if(/better|okay|ok\b/i.test(t)){await ai("I'm glad it helped a little. I'm here as long as you want, and a person is one tap away.");chips(['Talk to a person','I think I\'ll try to sleep']);return;}
+    if(/sleep/i.test(t)){await ai("That sounds like a good plan. I'll check in tomorrow morning. Good night.");return;}
+    const F=["I'm here. Take your time.","That makes sense. What feels heaviest right now?","Thank you for telling me. If it helps, I can show you who you can reach."];
+    await ai(F[fb++%F.length]);if(fb%3===0)chips(['Show me who I can reach']);
+    if(!hard&&fb===1)chips(["got cut from my job today and i don't really see the point anymore"]);
+    return;}
+  if(mode==='morning'){
+    if(!$('#reviewcard')&&pending.length){await ai("I'm glad. One thing from last night, only if you want:");reviewCard();return;}
+    if(/check-in|sure/i.test(t)){moodCard();return;}
+    if(/not today/i.test(t)){await ai("No problem. I'm here whenever.");return;}
+    await ai("Thanks for telling me. Want to do a quick, optional mood check-in?");chips(['Sure, check-in','Not today']);return;}
+  if(mode==='calm'){
+    if(SLEEP.test(t)){await ai("Sleep gets hard during finals. Want to try a short wind-down tonight?");saveCard('Often up late before exams','Sleep');return;}
+    if(SCHOOL.test(t)){await ai("Finals week is a lot. What's the next thing on your list?");saveCard('Finals week in December','School');return;}
+    if(FAMILY.test(t)){await ai("That sounds draining. Do these calls usually happen before rent is due?");saveCard('Hard calls with mom about money','Family');return;}
+    if(RISK.test(t)){mode='night';hard=true;await ai("I'm really sorry. That's a lot, and I'm glad you told me. I'm an AI, so I want to make sure you can reach a real person right now.");await sleep(400);openSheet();return;}
+    const F=["Got it. Tell me more?","That's a good thing to notice. What helped?","I'm here. What would make today a bit easier?"];await ai(F[fb++%F.length]);}
+}
+function breathe(){cap('breathe');const c=add(`<div class="breathe"><div class="orb"><span class="bw">Breathe in</span></div><div style="font-size:13px;color:var(--sub)">Follow the circle. Four seconds in, four out.</div></div>`,'card');
+  let i=0;const iv=setInterval(()=>{const w=c.querySelector('.bw');if(!w||!c.isConnected){clearInterval(iv);return;}i++;w.textContent=i%2?'Breathe out':'Breathe in';
+    if(i>=4){clearInterval(iv);w.textContent='Nice';setTimeout(async()=>{await ai("How's that? I'm still here.");chips(['a little better','Talk to a person']);cap(chatCap());},700);}},4000);}
+function saveCard(text,kind){const c=add(`<div class="hd"><div class="ic"><svg class="i"><use href="#i-bm"/></svg></div>Save to memory?</div><div class="v">"${text}"</div><div class="row"><button class="s" data-r="save">Save</button><button data-r="no">Don't save</button></div><div class="small" style="margin:6px 0 0"><svg class="i"><use href="#i-lock"/></svg><span>Family and health topics are never saved without asking.</span></div>`,'card');
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='save'){addSaved(text,kind);c.innerHTML='<div class="done"><svg class="i"><use href="#i-check"/></svg>Saved. You can change it anytime in Memory.</div>';toast('Saved to memory');}else c.innerHTML='<div class="done"><svg class="i"><use href="#i-check"/></svg>Not saved.</div>';});}
+function reviewCard(){const p=pending[0];const c=add(`<div class="hd"><div class="ic"><svg class="i"><use href="#i-bm"/></svg></div>From last night: save to memory?</div><div class="v">"${p.text}"</div><div class="row"><button class="s" data-r="save">Save</button><button data-r="no">Don't save</button></div><button class="full" data-r="later">Remind me later</button><div class="small" style="margin:10px 0 0"><svg class="i"><use href="#i-lock"/></svg><span>If you don't choose, nothing is saved.</span></div>`,'card');c.id='reviewcard';
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;resolvePending(0,r);
+    c.innerHTML='<div class="done"><svg class="i"><use href="#i-check"/></svg>'+({save:'Saved. You can change it anytime in Memory.',no:'Not saved. Nothing from last night was kept.',later:"Okay, I'll ask again tonight."})[r]+'</div>';
+    if(r==='save')toast('Saved to memory');if(r==='later')toast('Reminder set for tonight');
+    setTimeout(async()=>{await ai("Want to do a quick, optional mood check-in?");chips(['Sure, check-in','Not today']);},700);});}
+function moodCard(){cap('mood');const c=add(`<div class="hd"><div class="ic"><svg class="i"><use href="#i-heart"/></svg></div>Optional check-in · only you see this</div><div style="font-size:15px;margin-top:10px">How are you feeling right now?</div><div class="mood">${['Rough','Low','Okay','Good','Great'].map((l,i)=>`<button data-m="${i}"><i>${i+1}</i>${l}</button>`).join('')}</div>`,'card');
+  c.addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b)return;c.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));await sleep(550);c.innerHTML='<div class="done"><svg class="i"><use href="#i-check"/></svg>Logged. Only you can see your check-ins.</div>';await ai("Thanks. I'll be here if today gets heavy.");});}
+/* memory */
+function badge(){$('#membadge').textContent=pending.length;$('#membadge').classList.toggle('on',pending.length>0);}
+function addPending(text,kind){if(pending.some(p=>p.text===text))return;pending.push({text,kind});badge();}
+function resolvePending(i,r){const p=pending[i];if(!p||r==='later')return;pending.splice(i,1);if(r==='save')addSaved(p.text,p.kind);badge();renderReview();}
+function renderReview(){const w=$('#reviewwrap'),l=$('#reviewlist');w.style.display=pending.length?'block':'none';l.innerHTML='';
+  pending.forEach((p,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="ic"><svg class="i"><use href="#i-home2"/></svg></div><div class="t">${p.text}<small>${p.kind} · not saved yet</small></div><div class="mini"><button class="s">Save</button><button>No</button></div>`;
+    const [s,n]=d.querySelectorAll('.mini button');s.onclick=()=>{resolvePending(i,'save');toast('Saved to memory');};n.onclick=()=>{d.classList.add('gone');setTimeout(()=>{resolvePending(i,'no');toast('Not saved');},320);};l.appendChild(d);});}
+const ICON={Family:'home2',Sleep:'moon',School:'book'};
+function addSaved(text,kind){if([...$$('#saved .mt')].some(x=>x.textContent===text))return;const d=document.createElement('div');d.className='item new';
+  d.innerHTML=`<div class="ic"><svg class="i"><use href="#${ICON[kind]||'bm'}"/></svg></div><div class="t"><span class="mt">${text}</span><small>${kind} · just now</small></div><div class="a"><button data-edit aria-label="Edit"><svg class="i"><use href="#i-edit"/></svg></button><button data-del aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button></div>`;
+  const e=$('#saved .empty');if(e)e.remove();$('#saved').appendChild(d);}
+document.addEventListener('click',e=>{
+  const sw=e.target.closest('[data-sw]');if(sw)sw.classList.toggle('on');
+  const del=e.target.closest('[data-del]');if(del){const it=del.closest('.item'),parent=it.parentNode,next=it.nextSibling;it.classList.add('gone');setTimeout(()=>it.remove(),350);
+    toast('Deleted',()=>{it.classList.remove('gone');parent.insertBefore(it,next&&next.parentNode===parent?next:null);});}
+  const ed=e.target.closest('[data-edit]');if(ed){const it=ed.closest('.item'),mt=it.querySelector('.mt');
+    sheet2(`<h2 class="sh">Edit memory</h2><p>Change how Bridge remembers this.</p><textarea class="choice" id="edtxt" style="height:90px">${esc(mt.textContent)}</textarea><div class="btns" style="margin-top:6px"><button id="edc">Cancel</button><button class="pri" id="eds">Save</button></div>`);
+    $('#edc').onclick=closeSheets;$('#eds').onclick=()=>{mt.textContent=$('#edtxt').value;closeSheets();it.classList.remove('new');void it.offsetWidth;it.classList.add('new');toast('Memory updated');};}
+  const h=e.target.closest('[data-help]');if(h){$('#helpq').innerHTML='<div class="done" style="padding:4px 0"><svg class="i"><use href="#i-check"/></svg>Thanks. Only used to sort your options.</div>';}
+  const a=e.target.closest('[data-act]');if(a){const act=a.dataset.act;
+    if(act==='988')ask('Call 988?','Suicide & Crisis Lifeline. Free and confidential, 24/7. Press 2 for Spanish.','Call',startCall);
+    if(act==='coun'){closeSheets();startQueue();push('coun');}
+    if(act==='camp'){closeSheets();resetCamp();push('camp');}
+    if(act==='trust'){closeSheets();resetTrust(a.dataset.p);push('trust');}}
+});
+$('#download').onclick=()=>{sheet2(`<h2 class="sh">Download my data</h2><p>Your chats, memories and settings in one file.</p><div class="progress"><i id="dlp"></i></div><div id="dlt" style="font-size:14px;color:var(--sub);margin-bottom:14px">Preparing your file...</div><button class="bigbtn" id="dlb" disabled>Download</button>`);
+  setTimeout(()=>$('#dlp').style.width='45%',150);setTimeout(()=>$('#dlp').style.width='100%',900);setTimeout(()=>{$('#dlt').textContent='Ready: bridge-my-data.zip (2.1 MB)';const b=$('#dlb');b.disabled=false;b.onclick=()=>{closeSheets();toast('Saved to Files');};},1600);};
+$('#delall').onclick=()=>ask('Delete everything?','Your chats and memories will be gone from Bridge within 24 hours. This can\'t be undone.','Delete',()=>{$$('#saved .item').forEach((it,i)=>setTimeout(()=>it.classList.add('gone'),i*90));setTimeout(()=>{$('#saved').innerHTML='<div class="empty">Nothing saved. Bridge starts fresh.</div>';},520);toast('Everything deleted');},true);
+/* call */
+let callT;function startCall(){closeSheets();push('call',{modal:true});let s=0;$('#calltime').textContent='Calling...';clearInterval(callT);
+  setTimeout(()=>{clearInterval(callT);callT=setInterval(()=>{s++;$('#calltime').textContent='0:'+String(s).padStart(2,'0')+' · connected';},1000);},1500);}
+$('#endcall').onclick=()=>{clearInterval(callT);const fromMain=stack.includes('main');pop();toast('Call ended');if(fromMain){setTab('chat');setTimeout(()=>ai("I'm glad you reached out to 988. I'll be here after, whenever you want to talk."),500);}};
+/* counselor queue */
+let qT,qLeft=900,inQueue=false;
+function startQueue(){if(inQueue)return;inQueue=true;qLeft=900;$('#qcount').textContent='15:00';$('#qprog').style.width='0%';clearInterval(qT);
+  qT=setInterval(()=>{qLeft=Math.max(0,qLeft-25);const m=Math.floor(qLeft/60),s=qLeft%60;$('#qcount').textContent=m+':'+String(s).padStart(2,'0');$('#qprog').style.width=(100-qLeft/9)+'%';
+    if(!$('#qbar').classList.contains('ready'))$('#qtext').textContent='Counselor in about '+Math.max(1,Math.ceil(qLeft/60))+' min';
+    if(qLeft<=0){clearInterval(qT);counselorReady();}},500);}
+function counselorReady(){const q=$('#qbar');q.classList.add('on','ready');$('#qtext').textContent='Dana, a counselor, is ready';$('#qbtn').textContent='Join';toast('A counselor is ready');}
+$('#keeptalk').onclick=()=>{pop();setTab('chat');$('#qbar').classList.add('on');cap('queue');setTimeout(()=>ai("While you wait for the counselor, I'm here. Want to tell me what happened today?"),450);};
+$('#leaveq').onclick=()=>{clearInterval(qT);inQueue=false;$('#qbar').classList.remove('on','ready');$('#qbtn').textContent='View';pop();toast('You left the line');};
+$('#qbtn').onclick=()=>{if($('#qbar').classList.contains('ready'))openCounselor();else push('coun');};
+async function openCounselor(){$('#qbar').classList.remove('on','ready');$('#qbtn').textContent='View';inQueue=false;push('cchat');const c=$('#cmsgs');c.innerHTML='';add('Dana joined · just now','day',c);await sleep(800);
+  add('<div class="nm">Dana R., LMHC</div>Hi, I\'m Dana. I\'m a licensed counselor, a real person. Tonight sounds really hard, and I\'m glad you\'re here. How are you doing right this minute?','msg hum',c);}
+$('#ccomposer').onsubmit=async e=>{e.preventDefault();const v=$('#cinput').value.trim();if(!v)return;$('#cinput').value='';add(esc(v),'msg me',$('#cmsgs'));const ty=add('<i></i><i></i><i></i>','msg hum typing',$('#cmsgs'));await sleep(1600);ty.remove();add('<div class="nm">Dana R., LMHC</div>Thank you for telling me that. Let\'s take it one step at a time. Are you somewhere safe right now?','msg hum',$('#cmsgs'));};
+/* campus */
+let slot=null;
+function resetCamp(){slot=null;$$('#slots button').forEach(x=>x.classList.remove('on'));$('#book').disabled=true;}
+$('#slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#slots button').forEach(x=>x.classList.remove('on'));b.classList.add('on');slot=b.textContent;$('#book').disabled=false;};
+$('#book').onclick=()=>{$('#bookedtext').textContent=`Hall Health Center, tomorrow at ${slot}. We'll remind you at 8:30.`;push('booked');};
+$('#bookeddone').onclick=()=>{const fromMain=stack.includes('main');backToMain();if(fromMain){setTab('chat');setTimeout(()=>ai(`You're booked at Hall Health tomorrow at ${slot}. I'll remind you in the morning.`),450);}};
+$('#addcal').onclick=()=>toast('Added to calendar');
+/* trust */
+let person=null,pick=null;
+function resetTrust(p){person=p||null;pick=null;$$('#people button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('#choices .choice').forEach(x=>x.classList.remove('on'));$('#own').value='';const s=$('#tsend');s.classList.remove('ok');updTrust();}
+$('#people').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#people button').forEach(x=>x.classList.remove('on'));b.classList.add('on');person=b.dataset.p;updTrust();};
+$('#choices').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;$$('#choices .choice').forEach(x=>x.classList.remove('on'));b.classList.add('on');pick=b.tagName==='TEXTAREA'?b.value:b.textContent;updTrust();};
+$('#own').oninput=e=>{pick=e.target.value;updTrust();};
+function updTrust(){const s=$('#tsend');s.disabled=!(person&&pick&&pick.trim());s.textContent=person?'Send to '+person:'Send';}
+$('#tsend').onclick=async()=>{const s=$('#tsend');s.disabled=true;s.style.background='var(--g)';s.innerHTML='<i class="spin"></i>Sending';
+  await sleep(900);s.classList.add('ok');s.style.background='';s.innerHTML='<svg class="i"><use href="#i-check"/></svg>Delivered';await sleep(800);
+  const fromMain=stack.includes('main');backToMain();if(fromMain){setTab('chat');setTimeout(()=>ai(`I'm glad you reached out to ${person}. Want to keep talking while you wait to hear back?`),450);}};
+$('#addperson').onclick=()=>{sheet2(`<h2 class="sh">Add someone you trust</h2><p>Bridge only uses this to help you write a message. It never contacts them.</p><input class="field" id="np" placeholder="Name"><input class="field" placeholder="Relationship (optional)"><button class="bigbtn" id="npb">Add</button>`);
+  $('#npb').onclick=()=>{const n=$('#np').value.trim()||'Jordan';const b=document.createElement('button');b.className='item new';b.dataset.act='trust';b.dataset.p=n;b.innerHTML=`<div class="ic"><svg class="i"><use href="#i-user"/></svg></div><div class="t">${esc(n)}<small>Added just now</small></div><svg class="i" style="color:var(--mute)"><use href="#i-chev"/></svg>`;$('#peoplelist').insertBefore(b,$('#addperson'));closeSheets();toast(esc(n)+' added');};};
+/* plan */
+let student=false;
+function sel(p){$('#pfree').classList.toggle('sel',p==='free');$('#pplus').classList.toggle('sel',p==='plus');}
+$('#range').oninput=e=>{$('#amt').textContent='$'+e.target.value;sel('plus');};
+$('#pfree').onclick=()=>sel('free');$('#pplus').onclick=e=>{if(!e.target.closest('button,input'))sel('plus');};
+$('#stayfree').onclick=()=>{sel('free');toast("You're on Free. Nothing changes.");};
+$('#tryplus').onclick=()=>{sel('plus');const amt=student?'$0':$('#amt').textContent;sheet2(`<h2 class="sh">Start Plus at ${amt}/month?</h2><p>Cancel any time. Crisis help and memory controls stay free either way.</p><div class="btns"><button id="pc">Not now</button><button class="pri" id="ps">Start Plus</button></div>`);
+  $('#pc').onclick=closeSheets;$('#ps').onclick=()=>{closeSheets();$('#freebadge').textContent='Free';$('#freebadge').className='badge plain';$('#plusbadge').textContent='Current plan';$('#plusbadge').className='badge';toast('Welcome to Plus');};};
+$('#verify').onclick=()=>{$('#codewrap').style.display='none';$$('#code i').forEach(i=>{i.textContent='';i.classList.remove('f');});const b=$('#sendcode');b.textContent='Send code';b.classList.remove('ok');push('verify');};
+$('#sendcode').onclick=async()=>{const b=$('#sendcode');if(b.classList.contains('ok')||b.dataset.busy)return;b.dataset.busy=1;$('#codewrap').style.display='block';b.innerHTML='<i class="spin"></i>Checking';const d='482913';
+  for(let i=0;i<6;i++){await sleep(220);const c=$$('#code i')[i];c.textContent=d[i];c.classList.add('f');}
+  await sleep(400);b.classList.add('ok');b.innerHTML='<svg class="i"><use href="#i-check"/></svg>Verified';await sleep(900);delete b.dataset.busy;
+  student=true;$('#amt').textContent='$0';$('#range').value=0;$('#stutext').textContent='Verified student. Plus is $0.';$('#verify').style.display='none';$('#plusbadge').textContent='Student · $0';$('#plusbadge').className='badge';pop();sel('plus');toast('Student status verified');};
+/* onboarding */
+$$('[data-next]').forEach(b=>b.onclick=()=>push(b.dataset.next));
+$('#age-yes').onclick=()=>startNight(true);
+$('#age-no').onclick=()=>push('under');
+$$('[data-pop]').forEach(b=>b.onclick=()=>pop());
+/* scenes */
+function resetChat(){closeSheets();msgs.innerHTML='';$('#chips').innerHTML='';hard=false;pausedShown=false;fb=0;busy=Promise.resolve();}
+function enterMain(animated){if(animated&&stack.length){const cur=V(stack[stack.length-1]),m=V('main');m.classList.add('on');m.style.zIndex=50;
+    m.animate([{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:450,easing:EASE}).onfinish=()=>{setRoot('main');m.style.zIndex='';};stack=['main'];cur&&setTimeout(()=>cur.classList.remove('on'),450);}
+  else setRoot('main');setTab('chat');}
+function startNight(animated){mode='night';enterMain(animated);resetChat();$('#time').textContent='11:48';
+  add('Today 11:41 PM','day');add('Hey, how have you been since Tuesday?','msg ai');chips(["got cut from my job today and i don't really see the point anymore"]);cap('night');}
+function startMorning(){mode='morning';enterMain();resetChat();$('#time').textContent='10:05';clearInterval(qT);inQueue=false;$('#qbar').classList.remove('on','ready');
+  addPending('Hard calls with mom about money','Family');
+  add('Tomorrow 10:05 AM','day');add('Morning. How are you feeling after last night?','msg ai');chips(['a bit better, thanks']);cap('morning');}
+function startCalm(){mode='calm';enterMain();resetChat();$('#time').textContent='4:20';
+  add('Today 4:12 PM','day');add('Hey. How was class today?','msg ai');chips(['ok but finals are stressing me out','not sleeping well','my mom called about money again']);cap('calm');}
+let splashRun=0;
+async function startApp(){const run=++splashRun;setRoot('splash');lastCap='';cap('splash');$('#time').textContent='9:41';
+  const s=V('splash');s.innerHTML=s.innerHTML; // restart the logo animation
+  await sleep(2600);if(run!==splashRun||stack[0]!=='splash')return;
+  const o=V('ob1');o.classList.add('on');o.style.zIndex=5;o.animate([{opacity:0},{opacity:1}],{duration:450});
+  s.animate([{opacity:1},{opacity:0}],{duration:450}).onfinish=()=>{s.classList.remove('on');o.style.zIndex='';};stack=['ob1'];setDark();cap('ob1');}
+$('#jump').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#jump button').forEach(x=>x.classList.toggle('on',x===b));const g=b.dataset.go;
+  if(g==='start')startApp();else if(g==='night')startNight();else if(g==='morning')startMorning();else if(g==='calm')startCalm();
+  else{if(stack[0]!=='main'||stack.length>1){if(!msgs.children.length){startNight();}else enterMain();}closeSheets();setTab(g);}};
+/* recording helpers + fit */
+document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rec'))return;const d=document.createElement('div');d.className='tapdot';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),700);});
+if(location.hash.includes('rec'))document.body.classList.add('rec');
+function fit(){const ph=$('#phone');if(window.innerWidth<=860){ph.style.zoom='';$('#stage').style.width=$('#stage').style.height='';return;}const s=Math.min(1.2,(window.innerHeight-40)/844);ph.style.zoom=s;$('#stage').style.width=(390*s)+'px';$('#stage').style.height=(844*s)+'px';}
+window.addEventListener('resize',fit);fit();
+window.Bridge={startApp,startNight,startMorning,startCalm,setTab,sendText};
+if(location.hash.includes('night'))startNight();else if(location.hash.includes('morning'))startMorning();else startApp();
+</script>
+</body></html>
