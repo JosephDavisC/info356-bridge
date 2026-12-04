@@ -3,6 +3,10 @@
 <title>Bridge · AI support with a person one tap away</title>
 <meta name="description" content="Bridge is an AI mental health support app that is honest about being an AI and keeps a real person one tap away. Clickable prototype by INFO 356 Group 7.">
 <meta name="theme-color" content="#1F5C45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bridge">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -315,6 +319,16 @@ body.frame .stage{width:390px!important;height:844px!important}
 body.frame .phone{box-shadow:0 0 0 1.5px #3A3A3A inset}
 body.frame *,body.frame *:before,body.frame *:after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 body.frame .typing{display:none}
+/* phone layout */
+.who>div{min-width:0}.who small{overflow:hidden;text-overflow:ellipsis}
+html.mobile .minibar{height:calc(46px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+html.mobile #t-plan .page{padding-top:calc(20px + env(safe-area-inset-top,0px))!important}
+html.mobile .tabs{height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+html.mobile #t-chat{inset:0 0 calc(60px + env(safe-area-inset-bottom,0px)) 0}
+html.mobile .ob{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+html.mobile .sheet{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+html.mobile .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+@media (max-width:380px){html.mobile .pill{padding:8px 10px;font-size:12px}html.mobile .ob h2{font-size:25px}html.mobile .ob .art{height:250px}}
 ::selection{background:#CFE2D7;color:var(--ink)}
 input,textarea{caret-color:var(--g)}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:6px}
