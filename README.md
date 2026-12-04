@@ -15,13 +15,13 @@ shows what help is open right now, and only remembers what you choose.
 ![No build step](https://img.shields.io/badge/No_build_step-1F5C45?style=for-the-badge)
 ![License: MIT](https://img.shields.io/badge/License-MIT-60A5FA?style=for-the-badge)
 
-**[Run it locally](#run-it-locally)** · **[See every screen](#every-screen)** · **[Meet the team](#team)**
+**[Try the live prototype](https://josephdavisc.github.io/info356-bridge/)** · **[See every screen](https://josephdavisc.github.io/info356-bridge/frames/)** · **[Meet the team](#team)**
 
 <br/>
 
 <img src="docs/hero.webp" alt="Three Bridge screens: the Support tab, the handoff sheet, and the next-morning memory review" />
 
-<sub>Everything in the prototype is made up: the people, the messages, the counselor and the wait times. Nothing is sent, saved or called.<br/>Live demo: not online yet.</sub>
+<sub>Everything in the prototype is made up: the people, the messages, the counselor and the wait times. Nothing is sent, saved or called.</sub>
 
 </div>
 
@@ -61,7 +61,7 @@ Another group then critiqued our first design, and we rebuilt two of the feature
 
 ## Every screen
 
-All 23 screens, grouped by flow, rendered live from the prototype. Open `/frames/` to scroll through them.
+All 23 screens, grouped by flow, rendered live from the prototype. **[Open the All screens page](https://josephdavisc.github.io/info356-bridge/frames/)** to scroll through them.
 
 <img src="docs/all-screens.webp" alt="The All screens page showing the Human Handoff flow" />
 
@@ -131,7 +131,7 @@ Adding `#night` or `#morning` to the URL jumps to that scene. `#rec` hides the s
 
 ## Deploying
 
-It is a static site, so any static host works. For GitHub Pages: **Settings > Pages > Deploy from a branch**, pick `main` and `/ (root)`. The favicon, app icons, web manifest and share image are already in `assets/`.
+The live site runs on GitHub Pages from `main` and `/ (root)`, so every push to `main` updates it. Any other static host works too. The favicon, app icons, web manifest and share image are already in `assets/`.
 
 ## Project structure
 
