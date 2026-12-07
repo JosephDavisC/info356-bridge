@@ -252,7 +252,9 @@ input[type=range]{width:100%;accent-color:var(--g);margin:8px 0 2px}
 /* small screens: the app fills the screen, no device frame */
 html.mobile body{display:block;background:var(--bg)}
 html.mobile .side{display:none}
-html.mobile .stage{width:100vw!important;height:100vh!important;height:100dvh!important}
+html.mobile,html.mobile body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.mobile body{position:fixed;inset:0}
+html.mobile .stage{position:fixed;left:0;top:0;width:100%!important;height:var(--app-h,100dvh)!important}
 html.mobile .phone{zoom:1!important;width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:var(--bg)}
 html.mobile .screen{border-radius:0}
 html.mobile .island,html.mobile .status,html.mobile .home{display:none}
@@ -823,7 +825,8 @@ $$('.tabview .page').forEach(pg=>pg.addEventListener('scroll',()=>{const mb=pg.p
 document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rec'))return;const d=document.createElement('div');d.className='tapdot';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),700);});
 if(location.hash.includes('rec'))document.body.classList.add('rec');
 function fit(){const ph=$('#phone');document.documentElement.classList.toggle('mobile',!FRAME&&window.innerWidth<=860);if(FRAME){ph.style.zoom='';return;}if(window.innerWidth<=860){ph.style.zoom='';$('#stage').style.width=$('#stage').style.height='';return;}const s=Math.min(1.2,(window.innerHeight-40)/844);ph.style.zoom=s;$('#stage').style.width=(390*s)+'px';$('#stage').style.height=(844*s)+'px';}
-window.addEventListener('resize',fit);fit();
+function lockVh(){if(!document.documentElement.classList.contains('mobile'))return;const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px');if(window.scrollY||document.documentElement.scrollTop)window.scrollTo(0,0);}
+window.addEventListener('resize',()=>{fit();lockVh();});if(window.visualViewport)visualViewport.addEventListener('resize',lockVh);window.addEventListener('pageshow',lockVh);window.addEventListener('orientationchange',()=>setTimeout(lockVh,300));fit();lockVh();setTimeout(lockVh,350);
 window.Bridge={startApp,startNight,startMorning,startCalm,setTab,sendText};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const RISKMSG="got cut from my job today and i don't really see the point anymore";
