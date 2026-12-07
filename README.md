@@ -166,7 +166,7 @@ Keep the content made up. No real names, messages or health details go into the 
     <td align="center" width="20%"><img src="assets/team/joseph.png" width="96" alt="Joseph Chamdani" /><br/><b>Joseph Chamdani</b><br/><a href="https://github.com/JosephDavisC">@JosephDavisC</a></td>
     <td align="center" width="20%"><img src="assets/team/winson.png" width="96" alt="Winson Teh" /><br/><b>Winson Teh</b><br/><a href="https://github.com/win719">@win719</a></td>
     <td align="center" width="20%"><img src="assets/team/kenneth.png" width="96" alt="Kenneth Wu" /><br/><b>Kenneth Wu</b><br/><a href="https://github.com/kennethwu30">@kennethwu30</a></td>
-    <td align="center" width="20%"><img src="assets/team/jeremy.png" width="96" alt="Jeremy Tedja" /><br/><b>Jeremy Tedja</b></td>
+    <td align="center" width="20%"><img src="assets/team/jeremy.png" width="96" alt="Jeremy Tedja" /><br/><b>Jeremy Tedja</b><br/><a href="https://github.com/jeremytedja">@jeremytedja</a></td>
     <td align="center" width="20%"><img src="assets/team/hy.png" width="96" alt="Hy Ngo" /><br/><b>Hy Ngo</b></td>
   </tr>
 </table>
