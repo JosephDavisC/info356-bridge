@@ -330,6 +330,10 @@ html.mobile #t-chat{inset:0 0 calc(60px + env(safe-area-inset-bottom,0px)) 0}
 html.mobile .ob{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 html.mobile .sheet{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 html.mobile .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html.mobile .ob{overflow-y:auto;scrollbar-width:none}html.mobile .ob::-webkit-scrollbar{display:none}
+html.mobile .sheet{max-height:calc(var(--app-h,100dvh) - 8px);overflow-y:auto;scrollbar-width:none}
+@media (max-height:620px){html.mobile .ob .art{height:min(300px,max(140px,38vh));flex:none}html.mobile .ob h2{margin-top:18px}}
+@media (max-height:420px){html.mobile .ob{padding-top:calc(16px + env(safe-area-inset-top,0))}html.mobile .ob .art{height:120px}}
 @media (max-width:380px){html.mobile .pill{padding:8px 10px;font-size:12px}html.mobile .ob h2{font-size:25px}html.mobile .ob .art{height:250px}}
 ::selection{background:#CFE2D7;color:var(--ink)}
 input,textarea{caret-color:var(--g)}
